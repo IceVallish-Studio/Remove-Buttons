@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "me.mklv.removebuttons.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"RemoveButtonsClientMixin",
+		"TitleScreenMixin",
+		"PauseScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

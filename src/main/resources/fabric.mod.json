@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "removebuttons",
+	"version": "${version}",
+	"name": "Remove Buttons",
+	"description": "Allows hiding specific buttons from the main menu and the pause menu via the Mod Menu config.",
+	"authors": [
+		"IceVallish / Suskese"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/project/remove-buttons",
+		"sources": "https://github.com/IceVallish-Studio/Remove-Buttons",
+		"issues": "https://github.com/IceVallish-Studio/Remove-Buttons/issues"
+	},
+	"license": "All Rights Reserved",
+	"icon": "assets/removebuttons/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"me.mklv.removebuttons.RemoveButtonsMod"
+		],
+		"client": [
+			"me.mklv.removebuttons.client.RemoveButtonsClient"
+		],
+		"modmenu": [
+			"me.mklv.removebuttons.client.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"removebuttons.mixins.json",
+		{
+			"config": "removebuttons.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "*",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu":{
+			"links":{
+				"modmenu.kofi":"https://ko-fi.com/icevallish",
+				"modmenu.discord":"https://discord.gg/qB8V6HPtmr"
+			}
+		}
+	}
+}
