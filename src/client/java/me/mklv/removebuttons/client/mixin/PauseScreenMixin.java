@@ -46,11 +46,20 @@ public abstract class PauseScreenMixin extends Screen {
         List<AbstractWidget> smallButtons = new ArrayList<>();
         AbstractWidget modMenuBig = null;
         List<AbstractWidget> otherBigButtons = new ArrayList<>();
+        // Collect Essential (and other unknown-mod) widgets to preserve them untouched
+        List<AbstractWidget> externalModWidgets = new ArrayList<>();
 
         for (GuiEventListener child : this.children()) {
             if (child instanceof AbstractWidget widget) {
                 // Ignore StringWidget instances (text labels, e.g. "Game Menu" title)
                 if (widget instanceof net.minecraft.client.gui.components.StringWidget) {
+                    continue;
+                }
+
+                // Skip widgets injected by Essential or other external mods so we
+                // don't disturb their positioning. We identify them by package name.
+                if (isExternalModWidget(widget)) {
+                    externalModWidgets.add(widget);
                     continue;
                 }
 
@@ -202,6 +211,12 @@ public abstract class PauseScreenMixin extends Screen {
         net.minecraft.client.gui.layouts.FrameLayout.alignInRectangle(gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridLayout.visitWidgets(this::addRenderableWidget);
 
+        // Re-add External mod widgets (e.g. Essential) after our layout rebuild
+        // so they retain their original positions.
+        for (AbstractWidget externalWidget : externalModWidgets) {
+            this.addRenderableWidget(externalWidget);
+        }
+
         // 5. Position small buttons next to bottom big button if <= 2
         if (numSmall > 0 && numSmall <= 2) {
             AbstractWidget targetButton = null;
@@ -237,5 +252,24 @@ public abstract class PauseScreenMixin extends Screen {
                 }
             }
         }
+    }
+
+    /**
+     * Returns true if this widget was injected by an external mod (e.g. Essential)
+     * rather than by vanilla Minecraft or this mod itself.
+     * We identify external widgets by checking whether their class package does NOT
+     * start with "net.minecraft" or known safe mod packages.
+     */
+    private static boolean isExternalModWidget(AbstractWidget widget) {
+        String className = widget.getClass().getName();
+        // Allow vanilla Minecraft widgets
+        if (className.startsWith("net.minecraft.")) return false;
+        // Allow our own mod widgets (none currently, but future-proof)
+        if (className.startsWith("me.mklv.removebuttons.")) return false;
+        // Allow ModMenu widgets
+        if (className.startsWith("com.terraformersmc.modmenu.")) return false;
+        // Everything else (e.g. gg.essential.*, com.example.somemod.*) is treated
+        // as external and left untouched.
+        return true;
     }
 }

@@ -43,6 +43,9 @@ public abstract class TitleScreenMixin extends Screen {
 
         for (GuiEventListener child : this.children()) {
             if (child instanceof AbstractWidget widget) {
+                // Never remove widgets from external mods (e.g. Essential)
+                if (isExternalModWidget(widget)) continue;
+
                 // Check if it's the FriendsButton
                 if (widget instanceof FriendsButton && config.hideMainMenuFriends) {
                     toRemove.add(widget);
@@ -91,6 +94,9 @@ public abstract class TitleScreenMixin extends Screen {
 
         for (GuiEventListener child : this.children()) {
             if (child instanceof AbstractWidget widget) {
+                // Skip widgets from external mods (e.g. Essential) during rearrangement
+                if (isExternalModWidget(widget)) continue;
+
                 if (widget instanceof FriendsButton) {
                     smallButtons.add(widget);
                     continue;
@@ -210,5 +216,24 @@ public abstract class TitleScreenMixin extends Screen {
     private int getMyHorizontalPosition(int currentButton, int numberOfButtons, int buttonWidth) {
         int totalWidth = numberOfButtons * buttonWidth + (numberOfButtons - 1) * 4;
         return this.width / 2 - totalWidth / 2 + (currentButton - 1) * (buttonWidth + 4);
+    }
+
+    /**
+     * Returns true if this widget was injected by an external mod (e.g. Essential)
+     * rather than by vanilla Minecraft or this mod itself.
+     * We identify external widgets by checking whether their class package does NOT
+     * start with "net.minecraft" or known safe mod packages.
+     */
+    private static boolean isExternalModWidget(AbstractWidget widget) {
+        String className = widget.getClass().getName();
+        // Allow vanilla Minecraft widgets
+        if (className.startsWith("net.minecraft.")) return false;
+        // Allow our own mod widgets (none currently, but future-proof)
+        if (className.startsWith("me.mklv.removebuttons.")) return false;
+        // Allow ModMenu widgets
+        if (className.startsWith("com.terraformersmc.modmenu.")) return false;
+        // Everything else (e.g. gg.essential.*, com.example.somemod.*) is treated
+        // as external and left untouched.
+        return true;
     }
 }
